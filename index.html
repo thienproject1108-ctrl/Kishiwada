@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kishiwada Smart Guide | Ehle Gakuen ICT Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "Noto Sans JP", "sans-serif"],
+            },
+            colors: {
+              crimson: {
+                DEFAULT: "#C8102E",
+                dark: "#9E0B23",
+                light: "#FFF1F3",
+              },
+              festival: {
+                DEFAULT: "#F59E0B",
+                light: "#FEF3C7",
+              },
+              washi: "#FAF8F5",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Custom scrollbar hiding for sleek mobile look */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* Stamp pop-in animation */
+      @keyframes stampPop {
+        0% {
+          transform: scale(2.5) rotate(-25deg);
+          opacity: 0;
+        }
+        60% {
+          transform: scale(0.9) rotate(5deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) rotate(-6deg);
+          opacity: 1;
+        }
+      }
+      .animate-stamp {
+        animation: stampPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+          forwards;
+      }
+
+      /* Audio equalizer bars animation */
+      @keyframes eqBar {
+        0%,
+        100% {
+          height: 6px;
+        }
+        50% {
+          height: 18px;
+        }
+      }
+      .eq-playing .bar-1 {
+        animation: eqBar 0.6s infinite ease-in-out;
+      }
+      .eq-playing .bar-2 {
+        animation: eqBar 0.6s infinite ease-in-out 0.2s;
+      }
+      .eq-playing .bar-3 {
+        animation: eqBar 0.6s infinite ease-in-out 0.4s;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-stone-200 text-gray-800 antialiased selection:bg-crimson selection:text-white flex justify-center min-h-screen"
+  >
+    <!-- Mobile App Viewport Wrapper -->
+    <div
+      id="app-container"
+      class="w-full max-w-[430px] bg-washi min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden border-x border-stone-300"
+    >
+      <!-- Top Student Demo Banner -->
+      <div
+        class="bg-gray-900 text-white text-[11px] py-1.5 px-3 flex items-center justify-between tracking-wide"
+      >
+        <span class="flex items-center gap-1.5 font-medium">
+          <span
+            class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+          ></span>
+          <span>Ehle Gakuen ICT School • Vietnam Team</span>
+        </span>
+        <span
+          class="bg-white/15 px-1.5 py-0.5 rounded text-[10px] font-semibold"
+          >QR Prototype</span
+        >
+      </div>
+
+      <!-- Sticky Header & Language Switcher -->
+      <header
+        class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm"
+      >
+        <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+          <div
+            class="flex items-center gap-2.5 cursor-pointer"
+            onclick="switchTab('home')"
+          >
+            <div
+              class="w-9 h-9 rounded-xl bg-crimson text-white flex items-center justify-center font-black text-lg shadow-sm"
+            >
+              岸
+            </div>
+            <div>
+              <h1
+                class="font-extrabold text-base leading-tight text-gray-900 tracking-tight"
+              >
+                Kishiwada Smart Guide
+              </h1>
+              <p
+                class="text-[11px] text-gray-500 font-medium"
+                data-i18n="subtitle"
+              >
+                Du lịch thông minh chỉ với 1 chạm
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="openModal('emergency-modal')"
+            class="p-2 rounded-full bg-red-50 text-crimson hover:bg-red-100 transition active:scale-95"
+            aria-label="Emergency & Info"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Language Switcher Pills -->
+        <div
+          class="px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        >
+          <button
+            onclick="setLanguage('vi')"
+            id="lang-vi"
+            class="lang-btn flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold transition bg-crimson text-white shadow-sm"
+          >
+            🇻🇳 Tiếng Việt
+          </button>
+          <button
+            onclick="setLanguage('en')"
+            id="lang-en"
+            class="lang-btn flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition bg-stone-100 text-gray-700 hover:bg-stone-200"
+          >
+            EN English
+          </button>
+          <button
+            onclick="setLanguage('ja')"
+            id="lang-ja"
+            class="lang-btn flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition bg-stone-100 text-gray-700 hover:bg-stone-200"
+          >
+            🇯🇵 日本語
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content Area -->
+      <main class="flex-1 pb-24">
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section id="tab-home" class="tab-content space-y-5 p-4">
+          <!-- Hero Banner -->
+          <div
+            class="relative rounded-2xl overflow-hidden shadow-md bg-gray-900 text-white"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=800&q=80"
+              onerror="
+                this.src =
+                  'https://placehold.co/800x450/C8102E/FFFFFF?text=Kishiwada+Castle'
+              "
+              alt="Kishiwada Castle"
+              class="w-full h-48 object-cover opacity-75"
+            />
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"
+            ></div>
+            <div class="absolute bottom-0 left-0 right-0 p-4">
+              <span
+                class="inline-block bg-festival text-gray-900 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full mb-1.5 tracking-wider"
+              >
+                KIX ➔ 15 mins by Train
+              </span>
+              <h2
+                class="text-xl font-extrabold leading-snug"
+                data-i18n="heroTitle"
+              >
+                Chào mừng đến với Thành phố Kishiwada!
+              </h2>
+              <p class="text-xs text-gray-200 mt-1" data-i18n="heroDesc">
+                Khám phá lịch sử Samurai, lễ hội xe rước Danjiri và ẩm thực địa
+                phương bằng tiếng mẹ đẻ của bạn.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Access 4 Core Pillars -->
+          <div>
+            <h3
+              class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2.5 px-1"
+              data-i18n="quickMenuTitle"
+            >
+              Khám phá ngay
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Card 1: History -->
+              <button
+                onclick="switchTab('spots')"
+                class="bg-white p-3.5 rounded-2xl shadow-sm border border-stone-200/80 text-left hover:border-crimson/50 transition active:scale-98 flex flex-col justify-between"
+              >
+                <div
+                  class="w-10 h-10 rounded-xl bg-red-50 text-crimson flex items-center justify-center text-xl mb-3"
+                >
+                  🏯
+                </div>
+                <div>
+                  <div
+                    class="font-bold text-sm text-gray-900"
+                    data-i18n="cardHistoryTitle"
+                  >
+                    Lịch sử & Điểm đến
+                  </div>
+                  <div
+                    class="text-[11px] text-gray-500 mt-0.5"
+                    data-i18n="cardHistorySub"
+                  >
+                    Thuyết minh ngắn & Audio
+                  </div>
+                </div>
+              </button>
+
+              <!-- Card 2: Food & Wi-Fi -->
+              <button
+                onclick="switchTab('food')"
+                class="bg-white p-3.5 rounded-2xl shadow-sm border border-stone-200/80 text-left hover:border-crimson/50 transition active:scale-98 flex flex-col justify-between"
+              >
+                <div
+                  class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3"
+                >
+                  🍜
+                </div>
+                <div>
+                  <div
+                    class="font-bold text-sm text-gray-900"
+                    data-i18n="cardFoodTitle"
+                  >
+                    Quán ăn & Tiện ích
+                  </div>
+                  <div
+                    class="text-[11px] text-gray-500 mt-0.5"
+                    data-i18n="cardFoodSub"
+                  >
+                    Menu đa ngôn ngữ & Wi-Fi
+                  </div>
+                </div>
+              </button>
+
+              <!-- Card 3: Train & KIX -->
+              <button
+                onclick="
+                  switchTab('food');
+                  setTimeout(
+                    () =>
+                      document
+                        .getElementById('kix-card')
+                        .scrollIntoView({ behavior: 'smooth' }),
+                    150,
+                  );
+                "
+                class="bg-white p-3.5 rounded-2xl shadow-sm border border-stone-200/80 text-left hover:border-crimson/50 transition active:scale-98 flex flex-col justify-between"
+              >
+                <div
+                  class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-3"
+                >
+                  🚃
+                </div>
+                <div>
+                  <div
+                    class="font-bold text-sm text-gray-900"
+                    data-i18n="cardTrainTitle"
+                  >
+                    Tàu ra Sân bay KIX
+                  </div>
+                  <div
+                    class="text-[11px] text-gray-500 mt-0.5"
+                    data-i18n="cardTrainSub"
+                  >
+                    Giờ tàu Nankai & Đường ra ga
+                  </div>
+                </div>
+              </button>
+
+              <!-- Card 4: Stamp Rally -->
+              <button
+                onclick="switchTab('rally')"
+                class="bg-gradient-to-br from-crimson to-crimson-dark text-white p-3.5 rounded-2xl shadow-md text-left transition active:scale-98 flex flex-col justify-between relative overflow-hidden"
+              >
+                <div
+                  class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl mb-3"
+                >
+                  🎁
+                </div>
+                <div>
+                  <div class="font-bold text-sm" data-i18n="cardRallyTitle">
+                    Săn tem nhận 100¥
+                  </div>
+                  <div
+                    class="text-[11px] text-red-100 mt-0.5"
+                    data-i18n="cardRallySub"
+                  >
+                    Kishiwada Digital Quest
+                  </div>
+                </div>
+                <span
+                  class="absolute top-3 right-3 bg-festival text-gray-900 text-[9px] font-black px-2 py-0.5 rounded-full"
+                  >HOT</span
+                >
+              </button>
+            </div>
+          </div>
+
+          <!-- Recommended Walking Route Card -->
+          <div
+            class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <h3
+                class="font-bold text-sm text-gray-900 flex items-center gap-1.5"
+              >
+                <span>🚶‍♂️</span>
+                <span data-i18n="routeTitle"
+                  >Lộ trình gợi ý 2 giờ (Không lạc đường)</span
+                >
+              </h3>
+            </div>
+            <div
+              class="flex items-center justify-between text-[11px] text-gray-600 bg-stone-50 p-3 rounded-xl border border-stone-100"
+            >
+              <div class="text-center">
+                <div class="font-bold text-gray-900">Ga Kishiwada</div>
+                <div class="text-[10px] text-gray-400">Start</div>
+              </div>
+              <span class="text-crimson font-bold">➔</span>
+              <div class="text-center">
+                <div
+                  class="font-bold text-gray-900"
+                  data-i18n="spotCastleShort"
+                >
+                  Thành Kishiwada
+                </div>
+                <div class="text-[10px] text-gray-400">10 min walk</div>
+              </div>
+              <span class="text-crimson font-bold">➔</span>
+              <div class="text-center">
+                <div class="font-bold text-gray-900">Danjiri</div>
+                <div class="text-[10px] text-gray-400">5 min walk</div>
+              </div>
+              <span class="text-crimson font-bold">➔</span>
+              <div class="text-center">
+                <div class="font-bold text-crimson" data-i18n="spotShopShort">
+                  Phố mua sắm
+                </div>
+                <div class="text-[10px] text-amber-600 font-semibold">
+                  Voucher 100¥
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Emergency & Tourist Help Banner -->
+          <div
+            onclick="openModal('emergency-modal')"
+            class="bg-red-50 border border-red-200 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-red-100/70 transition"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-crimson text-white flex items-center justify-center font-bold text-lg flex-shrink-0"
+              >
+                🆘
+              </div>
+              <div>
+                <div
+                  class="font-bold text-sm text-gray-900"
+                  data-i18n="helpTitle"
+                >
+                  Cần hỗ trợ & Liên hệ khẩn cấp
+                </div>
+                <div class="text-xs text-gray-600" data-i18n="helpSub">
+                  Quầy thông tin du lịch, Cảnh sát, Cấp cứu (110 / 119)
+                </div>
+              </div>
+            </div>
+            <span class="text-crimson font-bold text-lg">›</span>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: SPOTS & HISTORY ==================== -->
+        <section id="tab-spots" class="tab-content hidden space-y-4 p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2
+                class="text-lg font-extrabold text-gray-900"
+                data-i18n="spotsHeading"
+              >
+                Điểm tham quan nổi bật
+              </h2>
+              <p class="text-xs text-gray-500" data-i18n="spotsSubheading">
+                Tóm tắt lịch sử dễ hiểu & Audio thuyết minh
+              </p>
+            </div>
+          </div>
+
+          <div id="spots-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: FOOD, WI-FI & KIX TRAIN ==================== -->
+        <section id="tab-food" class="tab-content hidden space-y-4 p-4">
+          <div>
+            <h2
+              class="text-lg font-extrabold text-gray-900"
+              data-i18n="foodHeading"
+            >
+              Ẩm thực & Tiện ích quanh ga
+            </h2>
+            <p class="text-xs text-gray-500" data-i18n="foodSubheading">
+              Quán ăn thân thiện khách quốc tế, Wi-Fi & Nhà vệ sinh
+            </p>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button
+              onclick="filterFood('all')"
+              id="filter-all"
+              class="food-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-gray-900 text-white transition"
+            >
+              <span data-i18n="filterAll">Tất cả</span>
+            </button>
+            <button
+              onclick="filterFood('food')"
+              id="filter-food"
+              class="food-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-gray-700 transition"
+            >
+              🍜 <span data-i18n="filterFood">Quán ăn & Cafe</span>
+            </button>
+            <button
+              onclick="filterFood('wifi')"
+              id="filter-wifi"
+              class="food-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-stone-200 text-gray-700 transition"
+            >
+              📶 <span data-i18n="filterWifi">Wi-Fi & WC</span>
+            </button>
+          </div>
+
+          <!-- Restaurant & Amenity Cards -->
+          <div id="food-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Nankai Train to KIX Airport Card -->
+          <div
+            id="kix-card"
+            class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-md mt-4"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span
+                class="bg-blue-500/20 text-blue-300 border border-blue-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full"
+              >
+                NANKAI ELECTRIC RAILWAY
+              </span>
+              <span class="text-xs font-bold text-amber-400"
+                >~15 min • ¥490</span
+              >
+            </div>
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <span>✈️</span>
+              <span data-i18n="kixTitle">Đường về Sân bay Kansai (KIX)</span>
+            </h3>
+            <p class="text-xs text-slate-300 mt-1" data-i18n="kixDesc">
+              Từ Ga Kishiwada, đi tàu tuyến Nankai Main Line (hướng Wakayamashi
+              / Kansai Airport). Đổi tàu tại ga Izumisano nếu đi tàu Express.
+            </p>
+            <div
+              class="mt-3 bg-white/10 rounded-xl p-3 flex items-center justify-between text-xs"
+            >
+              <div>
+                <div
+                  class="text-slate-400 text-[10px]"
+                  data-i18n="nextTrainLabel"
+                >
+                  Chuyến tàu gợi ý tiếp theo
+                </div>
+                <div class="font-bold text-sm text-white mt-0.5">
+                  Airport Express • Platform 1
+                </div>
+              </div>
+              <a
+                href="https://www.google.com/maps/dir/Kishiwada+Station/Kansai+International+Airport"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-white text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-slate-100 transition"
+              >
+                Google Maps ↗
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: DIGITAL STAMP RALLY ==================== -->
+        <section id="tab-rally" class="tab-content hidden space-y-4 p-4">
+          <!-- Quest Header Banner -->
+          <div
+            class="bg-gradient-to-r from-crimson to-red-700 text-white rounded-2xl p-4 shadow-md relative overflow-hidden"
+          >
+            <div class="relative z-10">
+              <span
+                class="bg-festival text-gray-900 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full"
+              >
+                Kishiwada Digital Quest
+              </span>
+              <h2
+                class="text-lg font-extrabold mt-1.5"
+                data-i18n="rallyHeading"
+              >
+                Săn Tem Kỹ Thuật Số – Nhận Quà!
+              </h2>
+              <p class="text-xs text-red-100 mt-1" data-i18n="rallyDesc">
+                Quét mã QR tại các điểm tham quan để thu thập tem và mở khóa
+                Voucher giảm 100¥ tại phố mua sắm Ekimae-dori.
+              </p>
+              <!-- Progress Bar -->
+              <div class="mt-3">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span data-i18n="progressLabel">Tiến độ của bạn</span>
+                  <span id="stamp-counter">1 / 4 Tem</span>
+                </div>
+                <div
+                  class="w-full h-2.5 bg-black/30 rounded-full overflow-hidden"
+                >
+                  <div
+                    id="stamp-progress-bar"
+                    class="h-full bg-festival transition-all duration-500 rounded-full"
+                    style="width: 25%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Checkpoints Stamp Grid -->
+          <div class="grid grid-cols-2 gap-3" id="stamp-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Reward Coupon Card -->
+          <div
+            id="reward-box"
+            class="rounded-2xl p-4 border-2 transition-all duration-300 bg-stone-100 border-dashed border-stone-300"
+          >
+            <!-- Populated by JS based on collected stamps -->
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav
+        class="fixed bottom-0 w-full max-w-[430px] bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]"
+      >
+        <button
+          onclick="switchTab('home')"
+          id="nav-home"
+          class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-xl text-crimson font-bold transition"
+        >
+          <span class="text-xl leading-none mb-1">🏠</span>
+          <span class="text-[10px]" data-i18n="navHome">Trang chủ</span>
+        </button>
+        <button
+          onclick="switchTab('spots')"
+          id="nav-spots"
+          class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-xl text-gray-500 hover:text-gray-900 font-medium transition"
+        >
+          <span class="text-xl leading-none mb-1">🏯</span>
+          <span class="text-[10px]" data-i18n="navSpots">Điểm đến</span>
+        </button>
+        <button
+          onclick="switchTab('food')"
+          id="nav-food"
+          class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-xl text-gray-500 hover:text-gray-900 font-medium transition"
+        >
+          <span class="text-xl leading-none mb-1">🍜</span>
+          <span class="text-[10px]" data-i18n="navFood">Ăn & Wi-Fi</span>
+        </button>
+        <button
+          onclick="switchTab('rally')"
+          id="nav-rally"
+          class="nav-btn flex flex-col items-center justify-center w-16 py-1 rounded-xl text-gray-500 hover:text-gray-900 font-medium transition relative"
+        >
+          <span class="text-xl leading-none mb-1">🎁</span>
+          <span class="text-[10px]" data-i18n="navRally">Săn tem</span>
+          <span
+            id="nav-badge"
+            class="absolute top-0.5 right-2.5 w-2 h-2 bg-crimson rounded-full"
+          ></span>
+        </button>
+      </nav>
+
+      <!-- Emergency & Tourist Info Modal -->
+      <div
+        id="emergency-modal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4"
+      >
+        <div
+          class="bg-white w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-4"
+        >
+          <div
+            class="flex items-center justify-between border-b border-stone-100 pb-3"
+          >
+            <h3
+              class="font-extrabold text-base text-gray-900 flex items-center gap-2"
+            >
+              <span>🆘</span>
+              <span data-i18n="modalHelpTitle">Hỗ trợ Du khách & Khẩn cấp</span>
+            </h3>
+            <button
+              onclick="closeModal('emergency-modal')"
+              class="w-8 h-8 rounded-full bg-stone-100 text-gray-600 flex items-center justify-center font-bold hover:bg-stone-200"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <div
+              class="p-3 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-between"
+            >
+              <div>
+                <div class="font-bold text-gray-900" data-i18n="policeLabel">
+                  Cảnh sát Nhật Bản (Police)
+                </div>
+                <div class="text-xs text-gray-500">24/7 Emergency</div>
+              </div>
+              <a
+                href="tel:110"
+                class="bg-crimson text-white font-extrabold px-3.5 py-1.5 rounded-xl text-sm"
+                >📞 110</a
+              >
+            </div>
+
+            <div
+              class="p-3 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between"
+            >
+              <div>
+                <div class="font-bold text-gray-900" data-i18n="ambulanceLabel">
+                  Cấp cứu & Cứu hỏa
+                </div>
+                <div class="text-xs text-gray-500">Ambulance / Fire</div>
+              </div>
+              <a
+                href="tel:119"
+                class="bg-amber-600 text-white font-extrabold px-3.5 py-1.5 rounded-xl text-sm"
+                >🚑 119</a
+              >
+            </div>
+
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+              <div class="font-bold text-gray-900" data-i18n="infoCenterLabel">
+                Trung tâm Thông tin Du lịch Kishiwada
+              </div>
+              <p class="text-xs text-gray-600 mt-1" data-i18n="infoCenterDesc">
+                Nằm ngay cạnh Ga Nankai Kishiwada (Mở cửa: 9:00 – 17:00). Hỗ trợ
+                bản đồ & gửi hành lý.
+              </p>
+              <a
+                href="https://www.google.com/maps/search/Kishiwada+Tourist+Information+Center"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block mt-2 text-xs font-bold text-blue-600 hover:underline"
+              >
+                📍 Open in Google Maps ↗
+              </a>
+            </div>
+          </div>
+
+          <button
+            onclick="closeModal('emergency-modal')"
+            class="w-full py-2.5 rounded-xl bg-gray-900 text-white font-bold text-sm hover:bg-gray-800 transition"
+            data-i18n="closeBtn"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+      <!-- Spot Full History Modal -->
+      <div
+        id="spot-history-modal"
+        onclick="if (event.target === this) closeModal('spot-history-modal');"
+        class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4"
+      >
+        <div
+          class="bg-white w-full max-w-[390px] max-h-[85vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden"
+        >
+          <div
+            class="px-5 py-4 border-b border-stone-100 flex items-center justify-between"
+          >
+            <div>
+              <div
+                class="text-[10px] font-bold uppercase tracking-wider text-crimson"
+                data-i18n="historyModalTitle"
+              >
+                Lịch sử chi tiết
+              </div>
+              <h3
+                id="history-modal-title"
+                class="font-extrabold text-base text-gray-900 leading-snug"
+              ></h3>
+            </div>
+            <button
+              onclick="closeModal('spot-history-modal')"
+              class="w-8 h-8 rounded-full bg-stone-100 text-gray-600 flex items-center justify-center font-bold hover:bg-stone-200 flex-shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            id="history-modal-body"
+            class="p-5 overflow-y-auto text-xs text-gray-700 leading-relaxed whitespace-pre-line space-y-3"
+          ></div>
+
+          <div class="p-4 border-t border-stone-100 bg-stone-50">
+            <button
+              onclick="closeModal('spot-history-modal')"
+              class="w-full py-2.5 rounded-xl bg-gray-900 text-white font-bold text-xs hover:bg-gray-800 transition"
+              data-i18n="closeBtn"
+            >
+              Đóng
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Toast Notification Box (Replaces alert) -->
+      <div
+        id="toast-box"
+        class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 whitespace-nowrap"
+      >
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Đã quét thành công!</span>
+      </div>
+    </div>
+
+    <script>
+      // ==================== STATE MANAGEMENT ====================
+      let currentLang = "vi";
+      let currentFoodFilter = "all";
+      let playingAudioId = null;
+      let audioInterval = null;
+      let audioProgress = {};
+      let collectedStamps = [true, false, false, false]; // Checkpoint 1 pre-unlocked as welcome demo
+      let couponRedeemed = false;
+
+      // ==================== MULTILINGUAL DICTIONARY ====================
+      const i18n = {
+        vi: {
+          detailBtn: "Chi tiết",
+          historyModalTitle: "Lịch sử chi tiết",
+          subtitle: "Du lịch thông minh chỉ với 1 chạm",
+          heroTitle: "Chào mừng đến với Thành phố Kishiwada!",
+          heroDesc:
+            "Khám phá lịch sử Samurai, lễ hội xe rước Danjiri và ẩm thực địa phương bằng tiếng mẹ đẻ của bạn.",
+          quickMenuTitle: "Khám phá ngay",
+          cardHistoryTitle: "Lịch sử & Điểm đến",
+          cardHistorySub: "Thuyết minh ngắn & Audio",
+          cardFoodTitle: "Quán ăn & Tiện ích",
+          cardFoodSub: "Menu đa ngôn ngữ & Wi-Fi",
+          cardTrainTitle: "Tàu ra Sân bay KIX",
+          cardTrainSub: "Giờ tàu Nankai & Đường ra ga",
+          cardRallyTitle: "Săn tem nhận 100¥",
+          cardRallySub: "Kishiwada Digital Quest",
+          routeTitle: "Lộ trình gợi ý 2 giờ (Không lạc đường)",
+          spotCastleShort: "Thành Kishiwada",
+          spotShopShort: "Phố mua sắm",
+          helpTitle: "Cần hỗ trợ & Liên hệ khẩn cấp",
+          helpSub: "Quầy thông tin du lịch, Cảnh sát, Cấp cứu (110 / 119)",
+          spotsHeading: "Điểm tham quan nổi bật",
+          spotsSubheading: "Tóm tắt lịch sử dễ hiểu & Audio thuyết minh",
+          foodHeading: "Ẩm thực & Tiện ích quanh ga",
+          foodSubheading:
+            "Quán ăn thân thiện khách quốc tế, Wi-Fi & Nhà vệ sinh",
+          filterAll: "Tất cả",
+          filterFood: "Quán ăn & Cafe",
+          filterWifi: "Wi-Fi & WC",
+          kixTitle: "Đường về Sân bay Kansai (KIX)",
+          kixDesc:
+            "Từ Ga Kishiwada, đi tàu tuyến Nankai Main Line (hướng Wakayamashi / Kansai Airport). Đổi tàu tại ga Izumisano nếu đi tàu Express.",
+          nextTrainLabel: "Chuyến tàu gợi ý tiếp theo",
+          rallyHeading: "Săn Tem Kỹ Thuật Số – Nhận Quà!",
+          rallyDesc:
+            "Quét mã QR tại các điểm tham quan để thu thập tem và mở khóa Voucher giảm 100¥ tại phố mua sắm Ekimae-dori.",
+          progressLabel: "Tiến độ của bạn",
+          navHome: "Trang chủ",
+          navSpots: "Điểm đến",
+          navFood: "Ăn & Wi-Fi",
+          navRally: "Săn tem",
+          modalHelpTitle: "Hỗ trợ Du khách & Khẩn cấp",
+          policeLabel: "Cảnh sát Nhật Bản (Police)",
+          ambulanceLabel: "Cấp cứu & Cứu hỏa",
+          infoCenterLabel: "Trung tâm Thông tin Du lịch Kishiwada",
+          infoCenterDesc:
+            "Nằm ngay cạnh Ga Nankai Kishiwada (Mở cửa: 9:00 – 17:00). Hỗ trợ bản đồ & gửi hành lý.",
+          closeBtn: "Đóng",
+          listenAudio: "Nghe thuyết minh",
+          pauseAudio: "Tạm dừng Audio",
+          openMap: "Chỉ đường",
+          scanBtn: "Quét QR mô phỏng",
+          stampedStatus: "Đã nhận tem",
+          rewardLockedTitle: "Thu thập ít nhất 2 tem để mở khóa Voucher!",
+          rewardLockedDesc:
+            "Bấm nút 'Quét QR mô phỏng' ở các điểm trên để trải nghiệm nhận ưu đãi.",
+          rewardUnlockedTitle: "CHÚC MỪNG! BẠN ĐÃ MỞ KHÓA VOUCHER 100¥",
+          rewardUnlockedDesc:
+            "Đưa mã này cho nhân viên tại 15 cửa hàng ở phố mua sắm Ekimae-dori để được giảm 100¥ hoặc nhận sticker Danjiri!",
+          redeemBtn: "Xác nhận sử dụng tại quầy",
+          redeemedText: "Đã sử dụng Voucher thành công!",
+          toastScanned: "Đã quét QR & nhận thêm 1 tem mới!",
+          toastCopied: "Đã sao chép mã ưu đãi KISHIWADA100!",
+        },
+        en: {
+          detailBtn: "History",
+          historyModalTitle: "Full History",
+          subtitle: "Smart tourism at your fingertips",
+          heroTitle: "Welcome to Kishiwada City!",
+          heroDesc:
+            "Explore Samurai history, the thrilling Danjiri Festival, and local food in your own language.",
+          quickMenuTitle: "Explore Now",
+          cardHistoryTitle: "History & Spots",
+          cardHistorySub: "Easy guides & Audio",
+          cardFoodTitle: "Food & Amenities",
+          cardFoodSub: "Multilingual menus & Wi-Fi",
+          cardTrainTitle: "Train to KIX Airport",
+          cardTrainSub: "Nankai Line & Station map",
+          cardRallyTitle: "Stamp Rally 100¥ Off",
+          cardRallySub: "Kishiwada Digital Quest",
+          routeTitle: "Recommended 2-Hour Walking Route",
+          spotCastleShort: "Kishiwada Castle",
+          spotShopShort: "Shopping St.",
+          helpTitle: "Tourist Help & Emergency",
+          helpSub: "Info Center, Police, Ambulance (110 / 119)",
+          spotsHeading: "Top Sightseeing Spots",
+          spotsSubheading: "Bite-sized history & Audio narration",
+          foodHeading: "Local Food & Station Amenities",
+          foodSubheading: "Tourist-friendly eateries, Free Wi-Fi & Restrooms",
+          filterAll: "All",
+          filterFood: "Food & Cafe",
+          filterWifi: "Wi-Fi & WC",
+          kixTitle: "Route to Kansai Airport (KIX)",
+          kixDesc:
+            "From Kishiwada Station, take the Nankai Main Line toward Wakayamashi / Kansai Airport. Transfer at Izumisano if taking an Express train.",
+          nextTrainLabel: "Next Recommended Departure",
+          rallyHeading: "Digital Stamp Rally – Get Rewards!",
+          rallyDesc:
+            "Scan QR codes at sightseeing spots to collect stamps and unlock a 100¥ discount coupon at Ekimae-dori Shopping Street.",
+          progressLabel: "Your Progress",
+          navHome: "Home",
+          navSpots: "Spots",
+          navFood: "Food & Map",
+          navRally: "Stamps",
+          modalHelpTitle: "Tourist Help & Emergency",
+          policeLabel: "Japan Police",
+          ambulanceLabel: "Ambulance & Fire",
+          infoCenterLabel: "Kishiwada Tourist Information Center",
+          infoCenterDesc:
+            "Located right next to Nankai Kishiwada Station (Open: 9:00 – 17:00). Free maps & luggage storage.",
+          closeBtn: "Close",
+          listenAudio: "Play Audio Guide",
+          pauseAudio: "Pause Audio",
+          openMap: "Directions",
+          scanBtn: "Simulate QR Scan",
+          stampedStatus: "Collected",
+          rewardLockedTitle: "Collect at least 2 stamps to unlock Voucher!",
+          rewardLockedDesc:
+            "Tap 'Simulate QR Scan' on the checkpoints above to test unlocking your reward.",
+          rewardUnlockedTitle: "CONGRATS! 100¥ VOUCHER UNLOCKED",
+          rewardUnlockedDesc:
+            "Show this screen at 15 participating shops in Ekimae-dori Shopping Street for 100¥ off or a free Danjiri sticker!",
+          redeemBtn: "Redeem at Shop Counter",
+          redeemedText: "Voucher Redeemed Successfully!",
+          toastScanned: "QR Scanned! New stamp collected!",
+          toastCopied: "Copied promo code KISHIWADA100!",
+        },
+        ja: {
+          detailBtn: "歴史・詳細",
+          historyModalTitle: "詳しい歴史",
+          subtitle: "スマホ1つで迷わない岸和田観光",
+          heroTitle: "岸和田市へようこそ！",
+          heroDesc:
+            "お城の歴史、迫力のだんじり祭、地元グルメを母国語でわかりやすくご案内します。",
+          quickMenuTitle: "メニュー",
+          cardHistoryTitle: "観光スポット・歴史",
+          cardHistorySub: "やさしい解説＆音声ガイド",
+          cardFoodTitle: "グルメ・Wi-Fiマップ",
+          cardFoodSub: "多言語メニュー＆トイレ案内",
+          cardTrainTitle: "関西空港(KIX)アクセス",
+          cardTrainSub: "南海電鉄の乗り方・駅案内",
+          cardRallyTitle: "デジタルスタンプラリー",
+          cardRallySub: "商店街で100円OFF特典！",
+          routeTitle: "おすすめ2時間モデルコース",
+          spotCastleShort: "岸和田城",
+          spotShopShort: "駅前通商店街",
+          helpTitle: "困ったときの緊急連絡・案内所",
+          helpSub: "観光案内所、警察(110)、救急(119)",
+          spotsHeading: "おすすめ観光スポット",
+          spotsSubheading: "外国人にもわかりやすい歴史解説＆音声ガイド",
+          foodHeading: "駅周辺のグルメ・便利スポット",
+          foodSubheading: "多言語メニュー対応店・無料Wi-Fi・トイレ",
+          filterAll: "すべて",
+          filterFood: "飲食店・カフェ",
+          filterWifi: "Wi-Fi・トイレ",
+          kixTitle: "関西国際空港（KIX）への帰り方",
+          kixDesc:
+            "南海電鉄「岸和田駅」から和歌山市・関西空港方面へ乗車。急行の場合は「泉佐野駅」で空港線へ乗り換えてください。",
+          nextTrainLabel: "おすすめの電車案内",
+          rallyHeading: "岸和田デジタル・クエスト",
+          rallyDesc:
+            "4つのスポットでQRコードをスキャンしてスタンプを集めると、商店街で使える100円割引クーポンがもらえます！",
+          progressLabel: "スタンプ獲得状況",
+          navHome: "ホーム",
+          navSpots: "観光",
+          navFood: "グルメ",
+          navRally: "スタンプ",
+          modalHelpTitle: "緊急連絡先・観光案内",
+          policeLabel: "警察（事件・事故）",
+          ambulanceLabel: "救急・消防",
+          infoCenterLabel: "岸和田駅前観光案内所",
+          infoCenterDesc:
+            "南海岸和田駅すぐ（営業時間 9:00〜17:00）。多言語マップ配布・手荷物預かり対応。",
+          closeBtn: "閉じる",
+          listenAudio: "音声ガイドを聴く",
+          pauseAudio: "一時停止",
+          openMap: "ルート案内",
+          scanBtn: "QRスキャン体験",
+          stampedStatus: "獲得済み",
+          rewardLockedTitle: "スタンプを2個以上集めるとクーポン獲得！",
+          rewardLockedDesc:
+            "上の「QRスキャン体験」ボタンを押してスタンプを集めてみましょう。",
+          rewardUnlockedTitle: "おめでとう！100円割引クーポン獲得",
+          rewardUnlockedDesc:
+            "岸和田駅前通商店街の対象15店舗でこの画面を提示すると、100円引きまたは限定ステッカーをプレゼント！",
+          redeemBtn: "店舗スタッフに提示して使う",
+          redeemedText: "クーポンを使用しました！",
+          toastScanned: "QRスキャン完了！スタンプを獲得しました",
+          toastCopied: "クーポンコード KISHIWADA100 をコピーしました",
+        },
+      };
+
+      // ==================== SIGHTSEEING SPOTS DATA ====================
+      const spotsData = [
+        {
+          id: "castle",
+          time: {
+            vi: "45 phút",
+            en: "45 min",
+            ja: "45分",
+          },
+          audio: {
+            vi: "audio/castle-vi.mp3",
+            en: "audio/castle-en.mp3",
+            ja: "audio/castle-ja.mp3",
+          },
+          history: {
+            vi: `Thành Kishiwada được xây dựng từ năm 1585 thời Chiến Quốc, ban đầu do Koide Hidemasa khởi công để củng cố thế phòng thủ vùng ven biển phía Nam Osaka. Trải qua nhiều biến cố thời Chiến Quốc và sự thay đổi của các dòng lãnh chúa phong kiến vùng Izumi, đến năm 1640 gia tộc Okabe vào tiếp quản và cai trị nơi đây suốt thời kỳ Edo.\n\nNăm 1827, một trận hỏa hoạn do sét đánh đã thiêu rụi tòa tháp canh 5 tầng nguyên bản. Mãi đến năm 1954, tòa tháp 3 tầng hiện tại mới được tái thiết dựa trên tư liệu lịch sử và kiểu kiến trúc thành cổ vùng Izumi.\n\nĐiểm nhấn đặc biệt gắn liền với lịch sử nơi đây là khu vườn đá Hachijin-no-Niwa hoàn thành năm 1953 do danh sư Mirei Shigemori thiết kế. Bố cục đá sắp đặt theo sơ đồ bát quái trận đồ cổ xưa gợi nhớ đến tinh thần chiến lược và sức sống bền bỉ của vùng đất Kishiwada qua hàng thế kỷ.`,
+            en: `Kishiwada Castle was originally built in 1585 during the Sengoku period, with construction led by Koide Hidemasa to strengthen defenses along the southern Osaka coast. After decades of regional upheaval and shifts among feudal lords in Izumi, the Okabe clan took control in 1640 and governed the domain throughout the Edo period.\n\nIn 1827, a lightning strike sparked a fire that destroyed the original five-tier keep. The current three-tier keep was reconstructed in 1954, drawing on historical records and traditional Izumi castle architecture.\n\nAnother major chapter in the site’s history is the Hachijin-no-Niwa stone garden, completed in 1953 by landscape architect Mirei Shigemori. Arranged around ancient tactical formations, the garden reflects the strategic heritage and enduring spirit of Kishiwada across centuries.`,
+            ja: `岸和田城は1585年（戦国時代）に小出秀政らによって築かれたと伝えられ、大阪湾岸の南方を守る要として重要な役割を担いました。戦国期の動乱や泉州の領主交代を経て、1640年からは岡部氏が城主となり、江戸時代を通じて岸和田藩の中心として栄えました。\n\n江戸後期の1827年（文政10年）には落雷による火災で天守を焼失しましたが、現在の三層天守は1954年（昭和29年）に歴史資料や泉州の城郭様式をもとに再建されたものです。\n\nまた、1953年に作庭家・重森三玲が手掛けた名勝「八陣の庭」も見どころです。古代の陣法をモチーフにした石組は、海辺の要衝として歩んできた岸和田の歴史と気風を今に伝えています。`,
+          },
+          walk: {
+            vi: "10 phút từ ga",
+            en: "10 min from Stn",
+            ja: "駅から10分",
+          },
+          image:
+            "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=800&q=80",
+          mapUrl: "https://www.google.com/maps/search/Kishiwada+Castle",
+          title: {
+            vi: "Thành Kishiwada (Kishiwada Castle)",
+            en: "Kishiwada Castle",
+            ja: "岸和田城（きしわだじょう）",
+          },
+          bullets: {
+            vi: [
+              "Xây dựng từ năm 1585 thời Chiến Quốc Nhật Bản.",
+              "Nổi tiếng với khu vườn đá nghệ thuật Hachijin-no-Niwa.",
+              "Từ tầng cao nhất có thể ngắm toàn cảnh vịnh Osaka.",
+            ],
+            en: [
+              "Built in 1585 during Japan’s Sengoku period.",
+              'Famous for the geometric stone garden "Hachijin-no-Niwa".',
+              "Top floor offers a 360° panoramic view of Osaka Bay.",
+            ],
+            ja: [
+              "1585年（戦国時代）に築かれた歴史あるお城です。",
+              "国の名勝「八陣の庭」の美しい石庭が見どころです。",
+              "天守閣からは大阪湾まで一望できます。",
+            ],
+          },
+        },
+        {
+          id: "danjiri",
+          time: {
+            vi: "40 phút",
+            en: "40 min",
+            ja: "40分",
+          },
+          walk: {
+            vi: "13 phút từ ga",
+            en: "13 min from Stn",
+            ja: "駅から13分",
+          },
+          audio: {
+            vi: "audio/danjiri-vi.mp3",
+            en: "audio/danjiri-en.mp3",
+            ja: "audio/danjiri-ja.mp3",
+          },
+          history: {
+            vi: `Lễ hội Danjiri tại Kishiwada có nguồn gốc hình thành từ đầu thời Edo (khoảng đầu thế kỷ 18), gắn liền với việc cầu nguyện mùa màng bội thu và sự bình an cho cộng đồng địa phương. Qua hàng trăm năm, những cỗ xe gỗ Danjiri ngày càng được đầu tư chế tác công phu với kỹ thuật chạm khắc tinh xảo và kết cấu chịu lực đặc biệt.\n\nKhác với nhiều lễ hội rước xe truyền thống chỉ diễu hành chậm rãi, Danjiri ở Kishiwada nổi tiếng nhờ những pha "Yarimawashi" — bẻ lái xe nặng khoảng 4 tấn vào cua góc vuông ở tốc độ cao nhờ sức phối hợp nhịp nhàng và kỷ luật cao của cả đội kéo.\n\nBảo tàng Danjiri Kaikan ra đời nhằm lưu giữ, trưng bày xe rước thật, các tác phẩm chạm khắc gỗ và tư liệu lịch sử, giúp du khách hiểu trọn vẹn tinh thần đoàn kết, niềm tự hào và nét văn hóa sống động của người dân Kishiwada quanh năm.`,
+            en: `The Danjiri Festival in Kishiwada dates back to the early Edo period (around the early 18th century), originating as a ritual prayer for bountiful harvests and community safety. Over the centuries, the wooden Danjiri floats evolved with intricate wood carvings and sturdy craftsmanship built for intense movement.\n\nUnlike slow-paced processions elsewhere, Kishiwada’s Danjiri is famous for "Yarimawashi" — swinging a roughly four-ton float around sharp corners at speed through tight coordination and disciplined teamwork.\n\nThe Danjiri Kaikan Museum preserves real floats, carved panels, and historical records so visitors can experience the pride, unity, and year-round cultural spirit behind Kishiwada’s signature festival.`,
+            ja: `岸和田のだんじり祭は江戸時代前期（18世紀初頭頃）に五穀豊穣や地域の安全を祈願する祭礼として始まったと伝わります。長い歴史の中で、だんじりは精巧な彫物や激しい動きに耐える堅牢な木工技術を取り入れながら発展してきました。\n\n一般的な曳行行事とは異なり、約4トンのだんじりを勢いよく直角に曲げる「やりまわし」は、曳き手の息の合った連携と規律によって生み出される岸和田ならではの迫力です。\n\n岸和田だんじり会館では、本物のだんじりや彫物、歴史資料の展示を通じて、祭りに込められた地域の誇りと絆、一年を通して息づく文化を学ぶことができます。`,
+          },
+          image:
+            "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=800&q=80",
+          mapUrl: "https://www.google.com/maps/search/Kishiwada+Danjiri+Kaikan",
+          title: {
+            vi: "Bảo tàng Lễ hội Danjiri (Danjiri Kaikan)",
+            en: "Kishiwada Danjiri Kaikan Museum",
+            ja: "岸和田だんじり会館",
+          },
+          bullets: {
+            vi: [
+              "Chiêm ngưỡng những cỗ xe gỗ Danjiri chạm khắc tinh xảo nặng 4 tấn.",
+              "Trải nghiệm đánh trống Taiko & cảm giác kéo xe thực tế ảo 3D.",
+              "Lễ hội Danjiri Kishiwada có lịch sử hơn 300 năm.",
+            ],
+            en: [
+              "See authentic 4-ton hand-carved wooden Danjiri festival floats.",
+              "Try playing traditional Taiko drums & 3D festival simulator.",
+              "Experience over 300 years of Kishiwada’s most famous festival.",
+            ],
+            ja: [
+              "重さ約4トン、精緻な彫刻が施された本物のだんじりを展示。",
+              "鳴り物（太鼓・鐘）体験や迫力の3D映像シアターが人気。",
+              "300年以上の歴史を誇る岸和田だんじり祭の熱気を体感！",
+            ],
+          },
+        },
+        {
+          id: "shrine",
+          time: {
+            vi: "20 phút",
+            en: "20 min",
+            ja: "20分",
+          },
+          walk: {
+            vi: "12 phút từ ga",
+            en: "12 min from Stn",
+            ja: "駅から12分",
+          },
+          audio: {
+            vi: "audio/shrine-vi.mp3",
+            en: "audio/shrine-en.mp3",
+            ja: "audio/shrine-ja.mp3",
+          },
+          history: {
+            vi: `Đền Kishiki có lịch sử lâu đời gắn bó với vùng đất Kishiwada và Thành Kishiwada nằm ngay sát bên. Trong tiến trình lịch sử địa phương, đền từng giữ vai trò quan trọng trong đời sống tín ngưỡng của cư dân và các thế hệ lãnh chúa cai quản vùng này.\n\nVào thời Edo, đền nhận được sự bảo trợ và tôn kính đặc biệt, trở thành điểm tựa tinh thần quen thuộc của người dân quanh thành. Đến thời Minh Trị (1908), một số ngôi đền nhỏ trong khu vực được hợp nhất về đây, làm phong phú thêm truyền thống thờ cúng và không gian linh thiêng của đền.\n\nNgày nay, Kishiki Shrine không chỉ là nơi cầu bình an, tài lộc và duyên lành mà còn là điểm dừng chân quan trọng trong nghi thức "Miyairi" — khi các đoàn xe Danjiri tiến vào đền dâng lễ, thể hiện sự gắn kết chặt chẽ giữa tín ngưỡng cổ truyền và nhịp sống lễ hội địa phương.`,
+            en: `Kishiki Shrine shares a deep historical bond with Kishiwada and stands right beside Kishiwada Castle. Across local history, it has served as an important spiritual center for townspeople and the feudal lords who governed the area.\n\nDuring the Edo period, the shrine received patronage and reverence, remaining a familiar place of prayer near the castle town. In the Meiji era (1908), several nearby shrines were consolidated here, enriching its religious heritage and grounds.\n\nToday, Kishiki Shrine is visited for blessings of safety, prosperity, and good fortune, and serves as a key setting for "Miyairi" — when Danjiri floats enter to pay respects, linking centuries-old faith with living festival tradition.`,
+            ja: `岸城神社は岸和田城の隣接地に鎮座し、岸和田の歴史と深く結びついてきた由緒ある神社です。地域の歩みの中で、町の人々やこの地を治めた領主たちからも信仰を集め、精神的な拠り所となってきました。\n\n江戸時代には城下町とともに厚い崇敬を受け、明治時代の1908年（明治41年）には近隣の神社が合祀されたことで、より豊かな歴史と境内空間が形成されました。\n\n現在も家内安全や厄除け、縁結びなどの祈願で親しまれており、だんじり祭の「宮入り」の舞台としても知られ、古くからの信仰と祭礼文化が響き合う場所となっています。`,
+          },
+          image:
+            "https://images.unsplash.com/photo-1478436127897-769e1b3f0f36?auto=format&fit=crop&w=800&q=80",
+          mapUrl: "https://www.google.com/maps/search/Kishiki+Shrine+Kishiwada",
+          title: {
+            vi: "Đền Thần đạo Kishiki (Kishiki Shrine)",
+            en: "Kishiki Shrine (Kishiwada)",
+            ja: "岸城神社（きしきじんじゃ）",
+          },
+          bullets: {
+            vi: [
+              "Nằm ngay cạnh Thành Kishiwada, là điểm cầu may nổi tiếng.",
+              "Nơi các đội xe Danjiri tiến vào làm lễ cầu bình an mỗi mùa thu.",
+              "Có bùa hộ mệnh (Omamori) hình xe rước Danjiri độc đáo.",
+            ],
+            en: [
+              "Located right next to Kishiwada Castle; known for good fortune.",
+              "Sacred shrine where Danjiri floats enter to pray for safety.",
+              "Unique Danjiri-themed lucky charms (Omamori) available.",
+            ],
+            ja: [
+              "岸和田城のすぐ隣にある縁結び・厄除けの神社です。",
+              "だんじり祭の「宮入り」が行われる神聖な場所です。",
+              "だんじりをモチーフにした可愛いお守りが人気です。",
+            ],
+          },
+        },
+      ];
+
+      // ==================== FOOD & AMENITIES DATA ====================
+      const foodData = [
+        {
+          category: "food",
+          name: "Kishiwada Ramen & Gyoza Ichiban",
+          rating: "4.6",
+          reviews: 128,
+          price: "¥850 – ¥1,200",
+          badges: ["🇻🇳 Menu Tiếng Việt", "🇬🇧 English Menu", "📶 Free Wi-Fi"],
+          desc: {
+            vi: "Cách ga Kishiwada 2 phút đi bộ. Có ảnh minh họa từng món và tùy chọn không thịt heo.",
+            en: "2 min walk from Kishiwada Stn. Photo menus available & pork-free options.",
+            ja: "岸和田駅から徒歩2分。写真付き多言語メニュー完備。",
+          },
+          mapUrl:
+            "https://www.google.com/maps/search/Ramen+near+Kishiwada+Station",
+        },
+        {
+          category: "food",
+          name: "Kominka Cafe & Matcha Wagashi",
+          rating: "4.8",
+          reviews: 94,
+          price: "¥600 – ¥1,100",
+          badges: ["🇬🇧 English Menu", "🔌 Power Outlet", "📶 Free Wi-Fi"],
+          desc: {
+            vi: "Quán cafe nhà cổ Nhật Bản trên đường ra Thành Kishiwada. Bánh ngọt truyền thống & trà xanh Uji.",
+            en: "Traditional wooden house cafe near Kishiwada Castle. Authentic matcha & sweets.",
+            ja: "お城近くの古民家カフェ。本格抹茶と和菓子でひと休み。",
+          },
+          mapUrl:
+            "https://www.google.com/maps/search/Cafe+near+Kishiwada+Castle",
+        },
+        {
+          category: "food",
+          name: 'Senshu Okonomiyaki "Kishiwada-yaki"',
+          rating: "4.5",
+          reviews: 76,
+          price: "¥900 – ¥1,500",
+          badges: ["🇻🇳 Menu Tiếng Việt", "🎁 Giảm 100¥ Stamp"],
+          desc: {
+            vi: "Đặc sản bánh xèo Nhật Bản kiểu Kishiwada (Kashimin-yaki) tại phố mua sắm Ekimae-dori.",
+            en: "Try local Kishiwada-style savory pancake (Kashimin-yaki) in the shopping arcade.",
+            ja: "岸和田名物「かしみん焼き」が味わえる商店街の人気店。",
+          },
+          mapUrl: "https://www.google.com/maps/search/Okonomiyaki+Kishiwada",
+        },
+        {
+          category: "wifi",
+          name: "Ekimae-dori Free Wi-Fi & Rest Lounge",
+          rating: "4.7",
+          reviews: 52,
+          price: "FREE (0¥)",
+          badges: ["📶 Kishiwada_Free_WiFi", "🚻 Clean WC", "♿ Accessible"],
+          desc: {
+            vi: "Điểm phát Wi-Fi tốc độ cao miễn phí, nhà vệ sinh sạch sẽ và ghế nghỉ chân ngay đầu phố mua sắm.",
+            en: "High-speed public Wi-Fi hotspot, clean restrooms, and rest area at the shopping arcade entrance.",
+            ja: "商店街入口の無料高速Wi-Fi・多目的トイレ・休憩スペース。",
+          },
+          mapUrl:
+            "https://www.google.com/maps/search/Kishiwada+Ekimae+Shopping+Street",
+        },
+      ];
+
+      // ==================== STAMP RALLY CHECKPOINTS ====================
+      const checkpointsData = [
+        {
+          id: 0,
+          icon: "🏯",
+          name: {
+            vi: "1. Thành Kishiwada",
+            en: "1. Kishiwada Castle",
+            ja: "1. 岸和田城",
+          },
+        },
+        {
+          id: 1,
+          icon: "🏮",
+          name: {
+            vi: "2. Bảo tàng Danjiri",
+            en: "2. Danjiri Kaikan",
+            ja: "2. だんじり会館",
+          },
+        },
+        {
+          id: 2,
+          icon: "🛍️",
+          name: {
+            vi: "3. Phố Ekimae-dori",
+            en: "3. Ekimae-dori St.",
+            ja: "3. 駅前通商店街",
+          },
+        },
+        {
+          id: 3,
+          icon: "🌊",
+          name: {
+            vi: "4. Bờ biển Kishiwada",
+            en: "4. Kishiwada Bay",
+            ja: "4. 岸和田ベイサイド",
+          },
+        },
+      ];
+      // ==================== REAL AUDIO PLAYER ====================
+      const audioPlayer = new Audio();
+      let audioDurations = {};
+
+      function formatTime(sec) {
+        if (!sec || isNaN(sec)) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      audioPlayer.addEventListener("timeupdate", () => {
+        if (!playingAudioId || !audioPlayer.duration) return;
+        const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        audioProgress[playingAudioId] = percent;
+
+        const bar = document.getElementById(`prog-bar-${playingAudioId}`);
+        const timeEl = document.getElementById(`time-text-${playingAudioId}`);
+        if (bar) bar.style.width = `${percent}%`;
+        if (timeEl) {
+          timeEl.textContent = `${formatTime(audioPlayer.currentTime)} / ${formatTime(audioPlayer.duration)}`;
+        }
+      });
+
+      audioPlayer.addEventListener("ended", () => {
+        if (playingAudioId) {
+          audioProgress[playingAudioId] = 0;
+          playingAudioId = null;
+          renderSpots();
+        }
+      });
+
+      audioPlayer.addEventListener("error", () => {
+        showToast("⚠️", "Không phát được file âm thanh trong thư mục audio/");
+        playingAudioId = null;
+        renderSpots();
+      });
+
+      function renderSpots() {
+        const container = document.getElementById("spots-list");
+        container.innerHTML = spotsData
+          .map((spot) => {
+            const isPlaying = playingAudioId === spot.id;
+            const prog = audioProgress[spot.id] || 0;
+            const curSec =
+              isPlaying && audioPlayer.duration ? audioPlayer.currentTime : 0;
+            const totSec =
+              isPlaying && audioPlayer.duration
+                ? audioPlayer.duration
+                : audioDurations[spot.id] || 0;
+
+            return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-stone-200/90">
+            <div class="relative h-40">
+                <img src="${spot.image}"
+                     onerror="this.src='https://placehold.co/800x400/C8102E/FFFFFF?text=Kishiwada+Spot'"
+                     alt="${spot.title[currentLang]}"
+                     class="w-full h-full object-cover">
+                <div class="absolute top-3 left-3 flex gap-1.5">
+                    <span class="bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                        ⏱ ${spot.time[currentLang]}
+                    </span>
+                    <span class="bg-white/90 text-gray-900 text-[10px] font-bold px-2.5 py-1 rounded-full">
+                        🚶 ${spot.walk[currentLang]}
+                    </span>
+                </div>
+            </div>
+            <div class="p-4">
+                <h3 class="font-extrabold text-base text-gray-900">${spot.title[currentLang]}</h3>
+                <ul class="mt-2.5 space-y-1.5 text-xs text-gray-600">
+                    ${spot.bullets[currentLang]
+                      .map(
+                        (b) => `
+                        <li class="flex items-start gap-2">
+                            <span class="text-crimson font-bold mt-0.5">•</span>
+                            <span>${b}</span>
+                        </li>
+                    `,
+                      )
+                      .join("")}
+                </ul>
+
+                <div class="mt-3 pt-3 border-t border-stone-100">
+                    <div class="flex items-center justify-between text-[10px] text-gray-400 mb-1">
+                        <span>🎧 Audio Guide (${currentLang.toUpperCase()})</span>
+                        <span id="time-text-${spot.id}">${formatTime(curSec)} / ${formatTime(totSec)}</span>
+                    </div>
+                    <div onclick="seekAudio(event, '${spot.id}')" class="w-full h-2 bg-stone-100 rounded-full overflow-hidden mb-3 cursor-pointer">
+                        <div id="prog-bar-${spot.id}" class="h-full bg-crimson transition-all duration-150" style="width: ${prog}%"></div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="toggleAudio('${spot.id}')" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition ${isPlaying ? "bg-amber-500 text-gray-900 eq-playing" : "bg-crimson text-white hover:bg-crimson-dark"}">
+                            ${
+                              isPlaying
+                                ? `
+                                <span class="flex items-end gap-0.5 h-4">
+                                    <span class="w-1 bg-gray-900 rounded-full bar-1"></span>
+                                    <span class="w-1 bg-gray-900 rounded-full bar-2"></span>
+                                    <span class="w-1 bg-gray-900 rounded-full bar-3"></span>
+                                </span>
+                                <span>${i18n[currentLang].pauseAudio}</span>
+                            `
+                                : `
+                                <span>🔊</span>
+                                <span>${i18n[currentLang].listenAudio}</span>
+                            `
+                            }
+                        </button>
+                        <button
+                          onclick="openSpotHistory('${spot.id}')"
+                          class="py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs flex items-center gap-1 transition"
+                        >
+                          <span>📜</span>
+                          <span>${i18n[currentLang].detailBtn}</span>
+                        </button>
+                        <a href="${spot.mapUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-gray-800 font-bold text-xs flex items-center gap-1 transition">
+                            <span>🗺</span>
+                            <span>${i18n[currentLang].openMap}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+      `;
+          })
+          .join("");
+      }
+
+      function toggleAudio(spotId) {
+        const spot = spotsData.find((s) => s.id === spotId);
+        if (!spot) return;
+
+        if (playingAudioId === spotId) {
+          audioPlayer.pause();
+          playingAudioId = null;
+          renderSpots();
+          return;
+        }
+
+        const src = spot.audio[currentLang];
+        if (!audioPlayer.src.endsWith(src)) {
+          audioPlayer.src = src;
+          audioPlayer.onloadedmetadata = () => {
+            audioDurations[spotId] = audioPlayer.duration;
+          };
+        }
+
+        playingAudioId = spotId;
+        audioPlayer.play().catch(() => {
+          showToast(
+            "⚠️",
+            "Trình duyệt chặn phát hoặc file audio chưa có tiếng",
+          );
+        });
+        renderSpots();
+      }
+
+      function seekAudio(event, spotId) {
+        if (playingAudioId !== spotId || !audioPlayer.duration) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(
+          0,
+          Math.min(1, (event.clientX - rect.left) / rect.width),
+        );
+        audioPlayer.currentTime = ratio * audioPlayer.duration;
+      }
+      // ==================== CORE FUNCTIONS ====================
+      function setLanguage(lang) {
+        currentLang = lang;
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        playingAudioId = null;
+
+        // Update active pill styling
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.remove(
+            "bg-crimson",
+            "text-white",
+            "font-bold",
+            "shadow-sm",
+          );
+          btn.classList.add("bg-stone-100", "text-gray-700", "font-semibold");
+        });
+        const activeBtn = document.getElementById(`lang-${lang}`);
+        if (activeBtn) {
+          activeBtn.classList.remove(
+            "bg-stone-100",
+            "text-gray-700",
+            "font-semibold",
+          );
+          activeBtn.classList.add(
+            "bg-crimson",
+            "text-white",
+            "font-bold",
+            "shadow-sm",
+          );
+        }
+
+        // Translate static data-i18n attributes
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (i18n[lang] && i18n[lang][key]) {
+            el.textContent = i18n[lang][key];
+          }
+        });
+
+        // Re-render dynamic lists
+        renderSpots();
+        renderFood();
+        renderRally();
+      }
+
+      function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll(".tab-content").forEach((tab) => {
+          tab.classList.add("hidden");
+        });
+        // Show target tab
+        const targetTab = document.getElementById(`tab-${tabName}`);
+        if (targetTab) {
+          targetTab.classList.remove("hidden");
+        }
+
+        // Update bottom nav icons
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.remove("text-crimson", "font-bold");
+          btn.classList.add("text-gray-500", "font-medium");
+        });
+        const activeNav = document.getElementById(`nav-${tabName}`);
+        if (activeNav) {
+          activeNav.classList.remove("text-gray-500", "font-medium");
+          activeNav.classList.add("text-crimson", "font-bold");
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // ==================== RENDER FOOD & AMENITIES ====================
+      function filterFood(category) {
+        currentFoodFilter = category;
+        document.querySelectorAll(".food-filter-btn").forEach((btn) => {
+          btn.classList.remove("bg-gray-900", "text-white", "font-bold");
+          btn.classList.add("bg-white", "text-gray-700", "font-semibold");
+        });
+        const active = document.getElementById(`filter-${category}`);
+        if (active) {
+          active.classList.remove("bg-white", "text-gray-700", "font-semibold");
+          active.classList.add("bg-gray-900", "text-white", "font-bold");
+        }
+        renderFood();
+      }
+
+      function renderFood() {
+        const container = document.getElementById("food-list");
+        const filtered =
+          currentFoodFilter === "all"
+            ? foodData
+            : foodData.filter((item) => item.category === currentFoodFilter);
+
+        container.innerHTML = filtered
+          .map(
+            (item) => `
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200/80">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-gray-900">${item.name}</h3>
+                            <div class="flex items-center gap-2 mt-1 text-xs">
+                                <span class="text-amber-500 font-bold">★ ${item.rating}</span>
+                                <span class="text-gray-400">(${item.reviews})</span>
+                                <span class="text-gray-300">•</span>
+                                <span class="font-semibold text-gray-700">${item.price}</span>
+                            </div>
+                        </div>
+                        <a href="${item.mapUrl}" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 w-9 h-9 rounded-xl bg-stone-100 hover:bg-crimson hover:text-white text-gray-700 flex items-center justify-center transition" title="Google Maps">
+                            📍
+                        </a>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2 leading-relaxed">${item.desc[currentLang]}</p>
+                    <div class="flex flex-wrap gap-1.5 mt-3">
+                        ${item.badges
+                          .map(
+                            (badge) => `
+                            <span class="bg-stone-100 text-gray-700 text-[10px] font-semibold px-2 py-0.5 rounded-md border border-stone-200/60">
+                                ${badge}
+                            </span>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      // ==================== RENDER DIGITAL STAMP RALLY ====================
+      function renderRally() {
+        const count = collectedStamps.filter(Boolean).length;
+        const percent = (count / 4) * 100;
+
+        document.getElementById("stamp-counter").textContent = `${count} / 4`;
+        document.getElementById("stamp-progress-bar").style.width =
+          `${percent}%`;
+
+        // Render 4 Stamp Cards
+        const grid = document.getElementById("stamp-grid");
+        grid.innerHTML = checkpointsData
+          .map((cp, idx) => {
+            const isStamped = collectedStamps[idx];
+            return `
+                    <div class="bg-white rounded-2xl p-3.5 border ${isStamped ? "border-crimson/40 bg-red-50/30" : "border-stone-200"} shadow-sm flex flex-col items-center text-center justify-between relative overflow-hidden">
+                        <div class="text-xs font-bold text-gray-800 mb-2">${cp.name[currentLang]}</div>
+
+                        <!-- Stamp Circle -->
+                        <div class="w-20 h-20 rounded-full border-2 ${isStamped ? "border-crimson bg-red-50" : "border-dashed border-stone-300 bg-stone-50"} flex items-center justify-center my-1 relative">
+                            ${
+                              isStamped
+                                ? `
+                                <div class="animate-stamp flex flex-col items-center justify-center text-crimson">
+                                    <span class="text-2xl">${cp.icon}</span>
+                                    <span class="text-[8px] font-black uppercase tracking-tighter border border-crimson px-1 rounded mt-0.5">KISHIWADA</span>
+                                </div>
+                            `
+                                : `
+                                <span class="text-2xl opacity-25 grayscale">${cp.icon}</span>
+                            `
+                            }
+                        </div>
+
+                        ${
+                          isStamped
+                            ? `
+                            <span class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                                <span>✔</span> ${i18n[currentLang].stampedStatus}
+                            </span>
+                        `
+                            : `
+                            <button onclick="simulateScan(${idx})" class="mt-2 w-full py-1.5 px-2 rounded-xl bg-gray-900 hover:bg-crimson text-white text-[11px] font-bold transition active:scale-95">
+                                📷 ${i18n[currentLang].scanBtn}
+                            </button>
+                        `
+                        }
+                    </div>
+                `;
+          })
+          .join("");
+
+        // Render Reward Voucher Box
+        const rewardBox = document.getElementById("reward-box");
+        if (count >= 2) {
+          rewardBox.className =
+            "rounded-2xl p-4 border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-amber-100/80 shadow-md";
+          rewardBox.innerHTML = `
+                    <div class="flex items-center gap-2 text-amber-800 font-extrabold text-xs uppercase tracking-wide">
+                        <span>🎉</span>
+                        <span>${i18n[currentLang].rewardUnlockedTitle}</span>
+                    </div>
+                    <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
+                        ${i18n[currentLang].rewardUnlockedDesc}
+                    </p>
+                    <div onclick="copyPromoCode()" class="mt-3 bg-white border border-dashed border-amber-500 rounded-xl p-2.5 flex items-center justify-between cursor-pointer hover:bg-amber-50/50 transition">
+                        <div>
+                            <div class="text-[10px] text-gray-400 font-semibold">COUPON CODE (Tap to copy)</div>
+                            <div class="font-mono font-black text-base text-crimson tracking-wider">KISHIWADA100</div>
+                        </div>
+                        <span class="bg-amber-500 text-gray-900 font-extrabold text-xs px-2.5 py-1 rounded-lg">¥100 OFF</span>
+                    </div>
+                    ${
+                      couponRedeemed
+                        ? `
+                        <div class="mt-3 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs text-center">
+                            ✅ ${i18n[currentLang].redeemedText}
+                        </div>
+                    `
+                        : `
+                        <button onclick="redeemCoupon()" class="mt-3 w-full py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white font-bold text-xs shadow-sm transition active:scale-98">
+                            ${i18n[currentLang].redeemBtn}
+                        </button>
+                    `
+                    }
+                `;
+        } else {
+          rewardBox.className =
+            "rounded-2xl p-4 border-2 border-dashed border-stone-300 bg-stone-100 text-center";
+          rewardBox.innerHTML = `
+                    <div class="text-2xl mb-1">🔒</div>
+                    <div class="font-bold text-xs text-gray-800">${i18n[currentLang].rewardLockedTitle}</div>
+                    <p class="text-[11px] text-gray-500 mt-1">${i18n[currentLang].rewardLockedDesc}</p>
+                `;
+        }
+      }
+
+      function simulateScan(index) {
+        collectedStamps[index] = true;
+        renderRally();
+        showToast("🎉", i18n[currentLang].toastScanned);
+      }
+
+      function redeemCoupon() {
+        couponRedeemed = true;
+        renderRally();
+        showToast("✅", i18n[currentLang].redeemedText);
+      }
+
+      function copyPromoCode() {
+        const tempInput = document.createElement("input");
+        tempInput.value = "KISHIWADA100";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast("📋", i18n[currentLang].toastCopied);
+      }
+
+      // ==================== MODAL & TOAST HELPERS ====================
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeModal(id) {
+        const modal = document.getElementById(id);
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      let toastTimeout;
+      function showToast(icon, message) {
+        const toast = document.getElementById("toast-box");
+        document.getElementById("toast-icon").textContent = icon;
+        document.getElementById("toast-msg").textContent = message;
+        toast.classList.remove("opacity-0");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add("opacity-0");
+        }, 2600);
+      }
+
+      // ==================== INITIALIZATION ====================
+      window.onload = function () {
+        setLanguage("vi");
+      };
+      function openSpotHistory(spotId) {
+        const spot = spotsData.find((s) => s.id === spotId);
+        if (!spot) return;
+
+        document.getElementById("history-modal-title").textContent =
+          spot.title[currentLang];
+        document.getElementById("history-modal-body").textContent =
+          spot.history[currentLang];
+        openModal("spot-history-modal");
+      }
+    </script>
+  </body>
+</html>
